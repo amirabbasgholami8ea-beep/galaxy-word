@@ -1,0 +1,14 @@
+{
+  "name": "کهکشان واژه‌ها",
+  "short_name": "کهکشان واژه‌ها",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#100b2e",
+  "theme_color": "#171044",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171044">
+<meta name="description" content="کهکشان واژه‌ها؛ بازی سرگرم‌کننده ساخت واژه">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>کهکشان واژه‌ها</title>
+<style>
+:root{color-scheme:dark;--bg:#100b2e;--panel:#211653;--panel2:#2c2066;--gold:#ffd76b;--cyan:#68e4ff;--pink:#ff8ad7;--text:#fff;--muted:#c9c1ed}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Tahoma,"Noto Sans Arabic",system-ui,sans-serif;color:var(--text);background:radial-gradient(ellipse at 50% 0%,#38247b 0%,#171044 48%,#0b0820 100%);display:flex;justify-content:center}
+.app{width:min(100%,520px);min-height:100vh;padding:env(safe-area-inset-top) 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;padding-top:12px}
+.brand{font-weight:900;font-size:20px;letter-spacing:-.5px}.brand span{color:var(--gold)}
+.coins{background:#ffffff16;border:1px solid #ffffff22;border-radius:20px;padding:8px 13px;color:var(--gold);font-weight:bold}
+.sub{color:var(--muted);font-size:12px;text-align:center;margin-top:-5px}
+.stats{display:flex;justify-content:space-between;align-items:center;background:#ffffff10;border:1px solid #ffffff18;border-radius:16px;padding:11px 14px;font-size:13px}
+.progress{height:7px;background:#ffffff20;border-radius:20px;overflow:hidden;margin-top:8px}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));border-radius:20px;transition:width .25s}
+.board{background:linear-gradient(145deg,#2c2066,#1a1247);border:1px solid #ffffff20;border-radius:22px;padding:17px 14px;box-shadow:0 12px 30px #0004}
+.words{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;min-height:116px;align-content:center}
+.word{display:flex;gap:3px;direction:rtl}.cell{width:29px;height:36px;border-radius:8px;background:#ffffff13;border:1px solid #ffffff24;display:grid;place-items:center;font-size:19px;font-weight:bold}.cell.filled{background:#ffffff20;border-color:#ffffff55}
+.message{height:22px;text-align:center;color:var(--gold);font-size:13px;margin-top:8px}
+.wheel-wrap{display:grid;place-items:center;padding:5px 0}
+.wheel{width:min(78vw,310px);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle,#382a80 0 34%,#201653 35% 68%,#ffffff0d 69%);border:1px solid #ffffff25;box-shadow:inset 0 0 35px #0005,0 8px 30px #0004;touch-action:none;user-select:none}
+.letter{position:absolute;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#5b4ab0,#30216f);border:2px solid #9e8cf0;color:white;font-size:25px;font-weight:bold;box-shadow:0 4px 12px #0005;transform:translate(-50%,-50%);cursor:pointer}
+.letter.selected{background:linear-gradient(145deg,#ffdc83,#f49d48);color:#28134d;border-color:#fff1b7}
+.wheel-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d8d0ff;font-size:12px;text-align:center;pointer-events:none}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;border:0;cursor:pointer;color:white;border-radius:14px;padding:11px 15px;background:#ffffff18;border:1px solid #ffffff28}
+button.primary{background:linear-gradient(135deg,#7a5cff,#4b36bb);font-weight:bold;min-width:118px}
+button.gold{background:linear-gradient(135deg,#f8cf69,#e99a37);color:#281644;font-weight:bold}
+button:active{transform:scale(.97)}
+footer{margin-top:auto;display:flex;justify-content:center;gap:10px;color:#a9a0d4;font-size:11px;padding-top:5px}
+.overlay{position:fixed;inset:0;background:#09051dcc;display:none;place-items:center;padding:20px;z-index:5}
+.modal{width:min(100%,360px);background:#241957;border:1px solid #ffffff30;border-radius:22px;padding:23px;text-align:center;box-shadow:0 20px 60px #0008}
+.modal h2{color:var(--gold);margin-top:0}.modal p{color:#ded8f7;line-height:1.9}
+@media(min-height:780px){.app{gap:18px}.wheel{width:min(82vw,330px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">🌌 کهکشان <span>واژه‌ها</span></div><div class="coins">🪙 <b id="coins">۳۰</b></div></header>
+<div class="sub">حروف را به هم وصل کن و واژه‌های پنهان را پیدا کن</div>
+<section class="stats"><span id="galaxy">کهکشان ۱</span><strong id="stage">مرحله ۱ از ۱۰۰</strong><span id="found">۰ / ۳ واژه</span></section>
+<div class="progress"><i id="progress"></i></div>
+<section class="board"><div class="words" id="words"></div><div class="message" id="message">حروف را انتخاب کن</div></section>
+<div class="wheel-wrap"><div class="wheel" id="wheel"><div class="wheel-center">واژه‌سازی<br>✨</div></div></div>
+<div class="actions">
+<button id="shuffle">🔀 جابه‌جایی</button><button class="primary" id="clear">پاک‌کردن</button><button class="gold" id="hint">💡 راهنمایی · ۱۰</button>
+</div>
+<div class="actions"><button id="install" style="display:none">📲 نصب بازی</button><button id="next" style="display:none" class="primary">مرحله بعدی ←</button></div>
+<footer><span>آفلاین‌پذیر</span><span>•</span><span>ساخته‌شده برای سرگرمی</span></footer>
+</div>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">آفرین! 🌟</h2><p id="modalText"></p><button class="primary" id="modalBtn">ادامه</button></div></div>
+<script>
+const levels=[
+{l:["س","ا","ب","د"],w:["باد","اسب","سبد"]},
+{l:["م","ا","ه","ر"],w:["ماه","راه","مار"]},
+{l:["گ","ل","ا","ب"],w:["گل","بال","بلا"]},
+{l:["د","ر","خ","ت"],w:["در","رخ","دخت"]},
+{l:["ک","ت","ا","ب"],w:["تاب","کاب","کتاب"]},
+{l:["ن","ا","ر","د"],w:["دار","نار","ران"]},
+{l:["ش","ا","د","ی"],w:["شاد","یاد","ادی"]},
+{l:["ب","ا","ر","ا"],w:["بار","یار","آرا"]},
+{l:["م","ی","ن","ا"],w:["نام","مین","نیما"]},
+{l:["پ","ر","و","ا"],w:["پر","رو","پرو"]}
+];
+const extraWords=[
+{l:["س","ت","ا","ر","ه"],w:["ستاره","هراس","راست"]},
+{l:["ز","م","ی","ن"],w:["زمین","زین","مین"]},
+{l:["آ","س","م","ا","ن"],w:["آسمان","مانا","نام"]},
+{l:["د","ر","ی","ا"],w:["دریا","یار","دار"]},
+{l:["خ","و","ر","ش","ی","د"],w:["خورشید","خورد","شور"]}
+];
+let level=0,coins=30,found=[],selected=[],deferred=null;
+const $=id=>document.getElementById(id);
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
+function data(){return level<levels.length?levels[level]:extraWords[(level-levels.length)%extraWords.length]}
+function levelData(){let d=data(); if(level>=levels.length){let shift=Math.floor((level-levels.length)/extraWords.length);return d}return d}
+function render(){
+let d=levelData();$("coins").textContent=fa(coins);$("galaxy").textContent="کهکشان "+fa(Math.floor(level/10)+1);$("stage").textContent="مرحله "+fa(level+1)+" از ۱۰۰";$("found").textContent=fa(found.length)+" / "+fa(d.w.length)+" واژه";$("progress").style.width=(level/99*100)+"%";
+$("words").innerHTML=d.w.map(w=>{let ok=found.includes(w);return `<div class="word">${Array.from(w).map((c,i)=>`<span class="cell ${ok?"filled":""}">${ok?c:""}</span>`).join("")}</div>`}).join("");
+$("next").style.display=found.length===d.w.length?"inline-block":"none";
+$("message").textContent=found.length===d.w.length?"همه واژه‌ها پیدا شدند!": "حروف را انتخاب کن";
+drawWheel();
+}
+function drawWheel(){
+let wheel=$("wheel");wheel.querySelectorAll(".letter").forEach(x=>x.remove());let letters=[...data().l];let n=letters.length;
+letters.forEach((c,i)=>{let a=(Math.PI*2*i/n)-Math.PI/2;let b=document.createElement("button");b.className="letter"+(selected.includes(i)?" selected":"");b.textContent=c;b.style.left=(50+37*Math.cos(a))+"%";b.style.top=(50+37*Math.sin(a))+"%";b.addEventListener("click",()=>pick(i));wheel.appendChild(b)});
+}
+function pick(i){if(selected.includes(i))return;selected.push(i);drawWheel();let word=selected.map(i=>data().l[i]).join("");if(word.length>=2){let match=data().w.find(w=>w===word&&!found.includes(w));if(match){found.push(match);coins+=5;$("message").textContent="آفرین! +۵ سکه ✨";selected=[];render();if(found.length===data().w.length)showWin();return}}}
+function clearPick(){selected=[];drawWheel();$("message").textContent="حروف را انتخاب کن"}
+function showWin(){ $("modalTitle").textContent="مرحله کامل شد! 🌟";$("modalText").textContent="همه واژه‌ها را پیدا کردی. ۱۰ سکه جایزه گرفتی.";coins+=10;$("coins").textContent=fa(coins);$("overlay").style.display="grid";$("modalBtn").textContent="ادامه بازی";$("modalBtn").onclick=()=>{$("overlay").style.display="none"}}
+$("clear").onclick=clearPick;
+$("shuffle").onclick=()=>{let d=data();d.l.sort(()=>Math.random()-.5);render();clearPick()};
+$("hint").onclick=()=>{if(coins<10){$("message").textContent="سکه کافی نداری";return}let missing=data().w.find(w=>!found.includes(w));if(!missing)return;coins-=10;let ch=missing[0];$("message").textContent="راهنمایی: واژه‌ای با «"+ch+"» شروع می‌شود";$("coins").textContent=fa(coins)};
+$("next").onclick=()=>{if(level<99){level++;found=[];selected=[];render()}else{$("modalTitle").textContent="پایان کهکشان‌ها!";$("modalText").textContent="تبریک! همه ۱۰۰ مرحله را پشت سر گذاشتی."; $("overlay").style.display="grid"}};
+$("modalBtn").onclick=()=>$("overlay").style.display="none";
+if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("install").style.display="inline-block"});
+$("install").onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$("install").style.display="none"}else{$("message").textContent="از منوی مرورگر گزینه افزودن به صفحه اصلی را بزن"}};
+render();
+</script>
+</body></html>
